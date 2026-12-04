@@ -27,6 +27,22 @@ export default function useQuizState() {
         setQuizState(state);
         setLoading(false);
       } catch (err) {
+        // If no row exists, seed it and retry
+        if (err?.code === 'PGRST116' || err?.message?.includes('JSON')) {
+          try {
+            const { error: insertErr } = await supabase
+              .from('quiz_state')
+              .upsert({ id: 1, phase: 'lobby' });
+            if (!insertErr) {
+              const state = await getQuizState();
+              setQuizState(state);
+              setLoading(false);
+              return;
+            }
+          } catch (e) {
+            // fall through to setError
+          }
+        }
         setError(err);
         setLoading(false);
       }
