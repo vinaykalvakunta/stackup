@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import useQuizState from '../hooks/useQuizState';
 import QuestionManager from '../components/QuestionManager';
 import QuizControls from '../components/QuizControls';
-import { getQuestionsForHost, insertQuestion, updateQuestion, deleteQuestion, getParticipants } from '../config/supabase';
+import { getQuestionsForHost, insertQuestion, updateQuestion, deleteQuestion, getParticipants, supabase } from '../config/supabase';
 import toast from 'react-hot-toast';
 import Papa from 'papaparse';
 import { Download } from 'lucide-react';
@@ -17,6 +17,16 @@ export default function HostDashboard() {
   useEffect(() => {
     loadQuestions();
     loadParticipantCount();
+
+    // Realtime: update participant count on any insert/delete
+    const channel = supabase
+      .channel('host_participants')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'participants' }, () => {
+        loadParticipantCount();
+      })
+      .subscribe();
+
+    return () => supabase.removeChannel(channel);
   }, []);
 
   useEffect(() => {
@@ -138,6 +148,8 @@ export default function HostDashboard() {
   async function handleResetQuiz() {
     try {
       await resetQuiz();
+      setParticipantCount(0);
+      setAnswerCount(0);
       toast.success('Quiz reset!');
     } catch (error) {
       console.error('Failed to reset quiz:', error);
