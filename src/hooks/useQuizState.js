@@ -79,7 +79,8 @@ export default function useQuizState() {
    */
   const updatePhase = async (phase, extraFields = {}) => {
     try {
-      await updateQuizState({ phase, ...extraFields });
+      const updated = await updateQuizState({ phase, ...extraFields });
+      setQuizState(updated);
     } catch (err) {
       setError(err);
       throw err;
@@ -92,12 +93,13 @@ export default function useQuizState() {
   const startQuestion = async (questionId, timeLimitSeconds) => {
     try {
       const timerEndsAt = new Date(Date.now() + timeLimitSeconds * 1000).toISOString();
-      await updateQuizState({
+      const updated = await updateQuizState({
         phase: 'question_active',
         current_question_id: questionId,
         timer_ends_at: timerEndsAt,
         answer_counts: '{}'
       });
+      setQuizState(updated);
     } catch (err) {
       setError(err);
       throw err;
@@ -109,7 +111,8 @@ export default function useQuizState() {
    */
   const revealAnswer = async () => {
     try {
-      await updateQuizState({ phase: 'answer_reveal' });
+      const updated = await updateQuizState({ phase: 'answer_reveal' });
+      setQuizState(updated);
     } catch (err) {
       setError(err);
       throw err;
@@ -121,7 +124,8 @@ export default function useQuizState() {
    */
   const showLeaderboard = async () => {
     try {
-      await updateQuizState({ phase: 'leaderboard' });
+      const updated = await updateQuizState({ phase: 'leaderboard' });
+      setQuizState(updated);
     } catch (err) {
       setError(err);
       throw err;
@@ -133,7 +137,8 @@ export default function useQuizState() {
    */
   const endQuiz = async () => {
     try {
-      await updateQuizState({ phase: 'finished' });
+      const updated = await updateQuizState({ phase: 'finished' });
+      setQuizState(updated);
     } catch (err) {
       setError(err);
       throw err;
@@ -145,12 +150,13 @@ export default function useQuizState() {
    */
   const resetQuiz = async () => {
     try {
-      await updateQuizState({
+      const updated = await updateQuizState({
         phase: 'lobby',
         current_question_id: null,
         timer_ends_at: null,
         answer_counts: '{}'
       });
+      setQuizState(updated);
     } catch (err) {
       setError(err);
       throw err;
