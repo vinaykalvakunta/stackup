@@ -147,9 +147,15 @@ export default function useQuizState() {
 
   /**
    * Reset quiz to lobby state.
+   * Also deletes all answers and participants so players can re-register.
    */
   const resetQuiz = async () => {
     try {
+      // Delete all answers first (foreign key dependency)
+      await supabase.from('answers').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+      // Delete all participants
+      await supabase.from('participants').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+      // Reset quiz state
       const updated = await updateQuizState({
         phase: 'lobby',
         current_question_id: null,

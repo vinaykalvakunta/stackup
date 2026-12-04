@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import RegistrationForm from '../components/RegistrationForm';
 import AnswerButtons from '../components/AnswerButtons';
-import { getQuestionByToken, registerParticipant, submitAnswer, checkDuplicateAnswer, getParticipantAnswer } from '../config/supabase';
+import { getQuestionByToken, registerParticipant, submitAnswer, checkDuplicateAnswer, getParticipantAnswer, supabase } from '../config/supabase';
 import toast from 'react-hot-toast';
 import { formatScore } from '../utils/scoring';
 
@@ -21,6 +21,28 @@ export default function ParticipantView() {
     loadQuestion();
     checkExistingParticipant();
   }, [token]);
+
+  // Listen for quiz reset (phase back to lobby) and clear localStorage
+  useEffect(() => {
+    const channel = supabase
+      .channel('participant_quiz_state')
+      .on('postgres_changes', {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'quiz_state'
+      }, (payload) => {
+        if (payload.new?.phase === 'lobby') {
+          localStorage.removeItem('participant_id');
+          setParticipant(null);
+          setStep('register');
+          setSelectedOption(null);
+          setAnswerResult(null);
+          setAlreadyAnswered(false);
+        }
+      })
+      .subscribe();
+    return () => supabase.removeChannel(channel);
+  }, []);
 
   async function loadQuestion() {
     setLoading(true);
