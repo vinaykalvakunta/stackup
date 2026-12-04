@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import useQuizState from '../hooks/useQuizState';
 import QuestionManager from '../components/QuestionManager';
 import QuizControls from '../components/QuizControls';
-import { getQuestions, insertQuestion, updateQuestion, deleteQuestion, getParticipants } from '../config/supabase';
+import { getQuestionsForHost, insertQuestion, updateQuestion, deleteQuestion, getParticipants } from '../config/supabase';
 import toast from 'react-hot-toast';
 import Papa from 'papaparse';
 import { Download } from 'lucide-react';
@@ -38,7 +38,7 @@ export default function HostDashboard() {
 
   async function loadQuestions() {
     try {
-      const data = await getQuestions();
+      const data = await getQuestionsForHost();
       setQuestions(data || []);
     } catch (error) {
       console.error('Failed to load questions:', error);

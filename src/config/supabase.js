@@ -20,9 +20,20 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
 // ----------------------------------------------------------------------------
 
 /**
- * Get all quiz questions (sorted by question_order).
- * NOTE: Does NOT return correct_option_index — that column is restricted from anon.
+ * Get all quiz questions for the host (includes correct_option_index).
+ * Only use this in the host dashboard, never expose to participants.
  */
+export async function getQuestionsForHost() {
+  const { data, error } = await supabase
+    .from('quiz_questions')
+    .select('*')
+    .order('question_order', { ascending: true });
+
+  if (error) throw error;
+  return data;
+}
+
+
 export async function getQuestions() {
   const { data, error } = await supabase
     .from('quiz_questions')
