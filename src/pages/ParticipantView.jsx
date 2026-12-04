@@ -65,8 +65,22 @@ export default function ParticipantView() {
   function checkExistingParticipant() {
     const storedId = localStorage.getItem('participant_id');
     if (storedId) {
-      setParticipant({ id: storedId });
-      setStep('check');
+      // Verify the participant still exists in the database (may have been deleted on reset)
+      supabase
+        .from('participants')
+        .select('id')
+        .eq('id', storedId)
+        .single()
+        .then(({ data, error }) => {
+          if (data && !error) {
+            setParticipant({ id: storedId });
+            setStep('check');
+          } else {
+            // Participant was deleted (quiz reset) — clear local storage and re-register
+            localStorage.removeItem('participant_id');
+            setStep('register');
+          }
+        });
     }
   }
 
